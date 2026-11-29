@@ -1,4 +1,4 @@
-# **basode: balanced sdlc avagy software készítő műhely**
+# **basode: balanced sdlc - egy software készítő műhely**
 
 # **hozzáállási framework \+ implementációs guide v0.60**
 License: GNU GPLv3. Author: akos@docca.org
