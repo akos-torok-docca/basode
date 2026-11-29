@@ -1,6 +1,6 @@
-# **basode: balanced sdlc avagy software factory**
+# **basode: balanced sdlc avagy software készítő műhely**
 
-# **hozzáállási framework \+ implementációs guide v0.59**
+# **hozzáállási framework \+ implementációs guide v0.60**
 License: GNU GPLv3. Author: akos@docca.org
 
 Mit balanszíroz? A saját szakemberi életidőnk-figyelmünk és token költség közötti egyensúlyozás kérdéseit feszegetem, és írok le perc-életű gondolatokat, megoldásokat, és igyekszem újakat gyűjteni, amik újabb perc-életeket élnek. Mert permanens forradalomban vagyunk, mint Lenin szerint a szocializmus.
@@ -252,14 +252,15 @@ Lehetőségek, amiket én találtam \- egyúttal egy dilemma is:
 
 ### minden stakeholder számára egy önálló identitású agent vagy legalább prompt
 
-most jutottam el oda, hogy a fejlesztések elején minden stakeholder szemével vizsgálja meg a factory, hogy ki mit szólna hozzá, milyen hatással lenne az adott szerepkörre. ez alatt sok részt értek:
+eljutottam oda, hogy a fejlesztések (epic-ek) elején és végén - azaz az ötlet és a megvalósult dolog - átesik egy stakeholder zsűrin: minden érdekelt persona-t megkérdez a rendszer, hogy ki mit szól hozzá, pl. milyen hatással van az ő életére, feladataira, munkakörére. A zsűriben sokféle tag van:
 - a target system felhasználó oldali stakeholder lista:
  - felhasználói szerepek: különféle terület admin szerepkörei, normál user, stb.
  - üzleti szereplők: pl. megrendelő (aki a terméket igénybe fogja venni) anyagi döntéshozója (mennyibe kerül, hogyan szabályozhatók az elszálló költségek) jogi döntéshozók (jogász, DPO - a különféle megfelelőségek miatt stb.), kontrollere (pl. milyen riportok kellenek a havi számlához), stb.
 - a target system előállító oldali stakeholder lista:
  - fejlesztők, marketingesek, befektetők, project menedzser, product owner, devops, kód biztonság, infra biztonság, jogi megfelelések, stb.
-- a delivery system (factory) előállítói oldal: harness engineer/delivery architect/platform engineer/stb.
+- a delivery system (ezt hívják - szerintem tévesen - factory-nak) előállítói oldal: harness engineer/delivery architect/platform engineer/stb.
 
+Az én implementációm: a zsűritagok szavazati skálája: -5 (vétó) ... 0 (nekem ez semleges) ... +5 (ez elképesztően jó!), és persze lehet "engem ez nem érint, nem szavazok" is, ez nem számít bele az átlagba (tehát ez nem 0). Ha van vétó, vagy 0 alatti az átlag, akkor megy human review-ra a téma. Eddig 30-40 kanban jegyből 2-nél volt human intervenció.
 
 ### izoláció agent eltérítési veszélyek miatt \#harness\_engineering
 
@@ -277,14 +278,19 @@ projekt alapozáskor:
    * project specifikus tudnivalók
 * infra, devops, itt jelenik meg a titok kezelés is: dev-en és a külső (uat és prod) env-ek esetén eltérő
 * product owner
-* delivery architect (közben ennek kialakult a neve: factory engineer, esetleg platform engineer)
+* delivery architect (közben ennek kialakult több más neve is: factory engineer, esetleg platform engineer)
 * esetleg: founder
+
+Gyakorlati megoldás, multi-harness célból is:
+- az oprendszerben létrehoztam egy aiagents user group-ot, ebben lehet cc-agent, agy-agent, codex-agent, stb.
+- a minden harness-t a saját user-ével indítok
+- a group-nak nincs joga a priv/ folderekhez - ezt a megoldást a Bátor Táborból hoztam: bárhol lehet a táborban egy "Stop!" matrica valamin: ajtón, dobozon, szekrényen - amit a táborozók nem nyithatnak ki, mert pl. takarítószerek vannak ott, vagy az önkéntesek privát cuccai. Ilyen a bárhol felbukkanó priv/ folder. Majd egyszer leírom, hogy az alternatívákhoz képest ezt miért tartom jó (és egyelőre az egyetlen jó) megoldásnak. (Alternatívák: az egyes  szerepeknek teljesen külön folder, esetleg külön projekt a delivery és target systemnek, esetleg minden syslayer számára.) Annyit megjegyzek, hogy attól, hogy ezt filesystem jogosultságokkal oldjuk meg, szabadok vagyunk attól, hogy minden harness saját módszere szerint korlátozzuk az agent hozzáféréseit az egyes fájlokhoz - azaz e tekintetben egycsapásra harness-függetlenek leszünk (ez a skill, rule, stb. dolgokat persze nem oldja meg - az folyamatos követést igényel, mert állandóan változnak a harnessek, ehhez másolgatás, symlink-elés, mindenféle konverzió kell.)  
 
 ### cross-harness communication
 
 ez a sok pénzzel rendelkezőket nem biztos, hogy érinti: a különféle előfizetési plan-ek és harness-ek (Claude Code, AGY, Codex) közötti együttműködés felállítása
 - a működést (az sdlc~factory) szabályozó fájlok menedzselése olyan módon, hogy ha több harness-ben dolgozunk párhuzamosan, akkor a lehető legkevesebb emberi munkával tartsuk szinkronban az azonos működést. Például: ha egy módosítást végzünk egy Claude code skill-en, az egyúttal az AGY skill-ben is érvényesüljön - és viszont.
-- kommunikáció felállítása: a harnessek között és a harnessen belül session-ök (convó-k, stb. néven nevezett szálak) között gördülékeny, kevés token és egyéb erőforrás overhead-del tudjon menni a kommunikáció. pl az üzengetés mehet az alábbi közegek által: fájlok, maildir, NATS JetStream, rabbit mq, stb.stb. - van pár kérdés, főleg a session-ök beazonosításával. amikor ezt írom, még nincs erre a neten fellelhető kész megoldás (skill,y hook, plugin, stb), de feltételezem, hogy ez napok-hetek kérdése.
+- kommunikáció felállítása: a harnessek között és a harnessen belül session-ök (convó-k, stb. néven nevezett szálak) között gördülékeny, kevés token és egyéb erőforrás overhead-del tudjon menni a kommunikáció. pl az üzengetés mehet az alábbi közegek által: fájlok, maildir, NATS JetStream, rabbit mq, stb.stb. - van pár kérdés, főleg a session-ök beazonosításával. amikor ezt írom, még nincs erre a neten fellelhető kész megoldás (skill,y hook, plugin, stb), de feltételezem, hogy ez napok-hetek kérdése. YAGNI: kezdésnek maildir-en keresztül fognak beszélgetni. 
 
 
 ### Delivery system fájlok verziózása
@@ -303,11 +309,11 @@ ahogy egy docx-nél/g doksinál: látszódjon ki mit mondott, könnyen észlelhe
 
 #### keep-it-lean: a irreleváns részek (eldöntött dolgok, szemét) folyamatos hátra pakolása
 
-a vitális fájlból egy letisztultabb doksiba. miért?
+a vitális fájlból egy history doksiba. miért?
 
 * enélkül nehéz lesz áttekinteni, hogy miket kell még megbeszélni  
   * és sok tokent zabál a fájl léte a contextben, az oda-vissza mozgatása  
-  * a letiszult doksi kelleni fog a végén
+  * a history doksi kellhet még, ha vissza kell tekintetni a döntésekre
 
 #### legyen jó helyen az a plan fájl, amin beszélgetünk
 
@@ -329,7 +335,7 @@ ehhez érdemes választani egy kézre eső terminálos editort. előnye, hogy na
 
 ###### *ping-pong (git) repón keresztül, közte barátságos md editor, pl. Obsidian*
 
-agent élettere dev-\>git-\>user friendly desktop md szerkesztő (pl. Obsidian) itt nézzük, szerkesztjük \-\>git-\>dev (én elég béna vagyok git ügyileg, ezért nekem ezzel állandó küzdelmem van, de aki ügyesebb, annak két klikkelés asszem \- egyúttal nekem ez az egyik fő használati formám)
+agent élettere dev-\>git-\>user friendly desktop md szerkesztő (pl. Obsidian) itt nézzük, szerkesztjük \-\>git-\>dev (én elég béna vagyok git ügyileg, ezért nekem ezzel állandó küzdelmem van, de aki ügyesebb, annak két klikkelés asszem \- egyúttal nekem ez az egyik fő használati formám. Beállítottam az agentek segítségével, hogy az Obsidian-t mindig felülírja a git pull, dolgozom, nyomok egy push-t, és a cc watch azonnal észleli, hogy a github-ra megjött az általam kommentezett verzió, lehúzza, és elkezd reagálni)
 
 ###### *VS Code-on keresztül*
 
@@ -351,3 +357,8 @@ Harness/platform engineer feladata megkeresni azokat a költség korlátozási l
 ### Erőforrás kontroll
 
 Ha egy agent el kezd dolgozni, magától nem figyel arra, hogy a disk, memó vagy bármi más elfogy vagy észszerűtlenül nagy igénybevétel történik. Ezért harness/platform engineer feladat az is, hogy a megfelelő pontokra ezen szempontokat beszúrja. Velem megtörtént: a vm-em egyszercsak elérhetetlenné vált, ezért hard reboot kellett, mert olyan vagy olyan sok docker containert indított el az agent, amik kinyírták a gépet \- és ezért elvesztettem értékes fejlesztési állapotokat, hiszen a többi session alól kirúgra a gépet ez a session.  
+
+### A basode vajon factory (gyár) vagy műhely? Szerintem műhely.
+
+A gyár (szerintem): sorozatban gyárt azonos termékeket. Ez a módszer nem egy sorozatgyártó gyár építésről szól, hanem egy műhely felállításáról: amely egy szoftver készítő műhely, amely rendszeresen egyre jobb, fejlettebb verziót készít ugyanabból az egyedi szoftverből.
+Ha a történelem kereke nem akad meg, akkor valószínűnek tartom, hogy előbb-utóbb eljutunk oda, hogy lesznek olyan szoftver készítő "gyárak" ("3D nyomtatók"), amelyeknek megmondjuk, hogy mit szeretnénk, és legyártják - hiszen csekély komplexitású szoftverek esetén már most is tudja ezt mindegyik harness, de jelenleg a szoftverekhez kötődő know-how miatt még nagyon sok emberi feladat van.
