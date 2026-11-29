@@ -30,6 +30,25 @@ mert ugyanaz a user írja, aki ellen véd.
    legszűkebb scope-pal (pl. a fejlesztő héj tokenje: push a saját ágra, workflow- és ágvédelem-jog nélkül).
 6. **YAGNI.** Csak annyi siló, amennyi héj ténylegesen külön döntési és kockázati határ; a többi héj
    egy silón osztozik, amíg nem kell szétvágni.
+7. **`priv/` konvenció.** Bármely `*/priv/` mappa root tulajdonú; a héj csoportja csak olvassa és futtatja.
+   A jogot a mappa neve adja, nem egy fájllista, és a kernel kényszeríti ki, nem a harness — így minden
+   harness (CC, AGY, Codex) ugyanabba a falba ütközik. A harness rögzített helyű konfigja (`.claude/`,
+   `CLAUDE.md`) explicit védett listán van. Négy kiskapu, mindegyikre kell ellenszer:
+   - **A mappanév nem örököl jogot:** az agent által létrehozott `priv/` az agenté. Ellenszer: root-oldali
+     őr (ellenőrző script), amely minden `*/priv/` tulajdonosát és jogát nézi, az eltérés drift (fail-fast);
+     új `priv/` csak a humán patch-alkalmazó útján születik.
+   - **A worktree-ben írható másolat van:** ott az agent fejleszt, ez rendben. Ellenszer: a `main`-be
+     olvasztó script elutasítja a `priv/`-t érintő diffet, és patch-et készít a humánnak.
+   - **Git és push:** az agent a `.git` objektumait írja, a `priv/` változás commitként a távoli repóba
+     juthat, és onnan a CI deployolhat. Ellenszer: a commit-script elutasítja a nem a patch-alkalmazóból
+     jövő `priv/` változást, és egy CI-ellenőrzés a humán aláírását kéri rá.
+   - **Olvashatatlan tartalom gitben nincs:** a követett fájl a git-objektumokból kiolvasható. Ami az
+     agentnek titkos, az külön repó, a héj fáján kívül.
+   - A wrapper (kiemelt művelet, sudoers-sor) sosem a repóból fut, hanem a humán által telepített,
+     root tulajdonú példányból (pl. `/opt/<projekt>/bin/`).
+8. **Repó-tagság mappa szerint.** A repót a fájl helye adja, nem egy ignore-lista (ajánlott elrendezés:
+   `onion-design` „Repó-topológia”). A bizalmi osztály (`priv/`) és a repó-tagság két külön tengely: egy
+   `priv/` fájl bármelyik repóban lehet, a két jelölés nem olvad egy névbe.
 
 ## Kérdőív (a humán döntéshozóval, egy körben)
 
@@ -48,7 +67,9 @@ mert ugyanaz a user írja, aki ellen véd.
 7. **Futtatókörnyezet.** Kell-e a fejlesztő héjnak docker (rootless Docker kiváltja-e a root-szintű
    `docker` csoportot)? Konténer, VM vagy közös gép?
 8. **Repó-topológia.** Héjanként külön git repó, vagy egy repó több mappával és CODEOWNERS-szel?
-   Kell-e saját távoli repó (pl. GitHub) a héjnak?
+   Kell-e saját távoli repó (pl. GitHub) a héjnak? Ha van `onion-design` tervrajz, annak repó-topológiájából
+   indulsz.
+9. **`priv/` térkép.** Mely mappák kapnak `priv/` almappát (kapu-scriptek, deploy-vezérlés, contract-fájlok)?
 
 ## Végrehajtás
 
@@ -67,4 +88,5 @@ mert ugyanaz a user írja, aki ellen véd.
 
 **Referencia-implementáció:** a Docuversum `agent_user_split_2141` jegye és a
 `canvas/plans/26-11-14 20-57 agent_least_privilege.md` plan (dev VM, `dvagents` csoport, rootless Docker,
-szűkített PAT).
+szűkített PAT); a `priv/` konvenció: `agent_repo_gate_2171`; a root tulajdonú wrapperek:
+`privileged_op_wrappers_2168`.
