@@ -90,19 +90,19 @@ A stable system is a lake with a mirror-smooth surface. A new demand is an impul
 
 If the modeling is bad (the physics is bad), the interaction of demands does not subside, the lake is constantly in a state of upheaval, and a lot of resources (tokens, time, money) are spent on restoring the water level. Good physics ensures that every stimulus – be it a large rock or a small water lily – leads to a quick and effective calming.
 
-### **The Accounting Analogy and Double-Entry Bookkeeping**
+### **The Accounting Analogy: Double-Entry Bookkeeping**
 
-In accounting, the effect of a new account (impulse) takes its place in the year-end balance sheet at the latest, creating the new balance. In the case of a transfer account, the record is divided into two:
+In accounting, every new transaction (or impulse) eventually settles into the year-end balance sheet, establishing a new equilibrium. When dealing with open items, the record is split into two distinct layers:
 
-1. The business result is immediately affected by the amount of the document (liability).
-2. On another level, we await the physical movement of funds in the bank account (fulfillment).
+* **The P&L Impact (Recognition / Invoicing):** The business result is immediately affected by the documented amount.
+* **The Cash Flow Impact (Settlement / Payment):** On a separate level, we await the actual movement of funds in the bank account.
 
-Basode adapts this principle. It is a strict obligation to "book" every new request in two places:
+Basode adapts this exact principle. Every new request must be strictly "booked" in two places simultaneously:
 
-* **State-of-Work-in-Progress (SSOT):** Entered into the operational documentation of the completed system with an explicit WIP (work in progress) designation.
-* **Status push in task manager (Kanban):** The task is created and awaits physical implementation.
+* **Single Source of Truth (SSOT):** Logged directly into the operational documentation of the live system with an explicit **WIP (Work in Progress)** tag.
+* **Task Manager (Kanban):** Created as an actionable ticket awaiting physical implementation.
 
-As we perform the operations on the task, the "debt" disappears with the implementation: we close the ticket and remove the WIP mark from the documentation. The lake has calmed down, the stone has reached the bottom, a new stable state has been created.
+As we execute the task, the technical "debt" is cleared upon completion: we close the ticket and remove the WIP tag from the documentation. The ripples settle, the stone reaches the bottom, and a new stable state is achieved.
 
 ## **3\. Simply: two systems, the target and the delivery system**
 
@@ -297,7 +297,7 @@ this may not affect those with a lot of money: setting up cooperation between va
 
 important because without knowing which state caused the problems, it is difficult \- rather: impossible \- to implement effective self-corrective measures: scrip, skill, command, hack
 
-### Agent\<-\>human dialogue format: instead of chat, an agent+user jointly edited/commented file
+### Agent\<-\>human dialogue format: instead of chat: canvas. An agent+user jointly edited/commented file
 
 Basically, we should work on plan\~canvas\~artifact files, and chat should be the exception.
 
@@ -305,7 +305,7 @@ Why? Because the chat cannot be followed with the human eye/brain: if we get a l
 
 #### dialogue that is easy to follow with human eyes
 
-as with a docx/g docx: it should be clear what was said, easily noticeable, clearly, what is the fresh, open branch, and what are the questions and answers from previous rounds, what topics are answered,
+as with a docx or google docs: it should be clear what was said, easily noticeable, clearly, what is the fresh, open branch, and what are the questions and answers from previous rounds, what topics are answered,
 
 #### keep-it-lean: continuous relegation of irrelevant parts (decided things, junk)
 
