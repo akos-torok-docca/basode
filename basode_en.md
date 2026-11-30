@@ -1,6 +1,6 @@
 # **basode: balanced sdlc - a software development workshop**
 
-# **attitude framework \+ implementation guide v0.60.1**
+# **attitude framework \+ implementation guide v0.60.2**
 License: GNU GPLv3. Author: akos@docca.org
 
 What is it balancing? I discuss the challenges of balancing our professional lifetime-attention against token costs, and I write down minute-lived thoughts and solutions, and I try to collect new ones that live new minute-lives. Because we are in a permanent revolution, like socialism according to Lenin.
@@ -239,7 +239,7 @@ Here are the steps of SDLC (in my case: specification, test development/developm
 
 The developer (and PO and people in all kinds of positions) uses a lot of utility programs (let's call them scripts), e.g. for system startup, debugging, regular conversions, etc. (I'm talking about the utility programs typically in the scripts/ or hack/ folder.) To work efficiently, you need to know these, always reach for the right one - otherwise you'll waste time and tokens.
 
-Az egyik gyakorlati alapmondás: mindegyikhez készítek agent skill-t ([https\://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) \~ [https\://antigravity.google/docs/skills](https://antigravity.google/docs/skills) ).
+In practice: let's create an agent skill ([https\://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) \~ [https\://antigravity.google/docs/skills](https://antigravity.google/docs/skills) ).
 
 Since we strive to ensure that the code (helper scripts in particular) and its documentation are very closely linked (usually available as "script -help"), the goal is that if we are writing something in the script, the documentation itself should be very much in front of the actor's eyes (in context).
 Possibilities I found - also a dilemma:
